@@ -64,7 +64,7 @@ function TopRated() {
               <div className="w-[42vh] h-[26vh] rounded-lg overflow-hidden mx-7">
                 <img src={series.backdrop_path ? `https://image.tmdb.org/t/p/w500${series.backdrop_path}` : null}
                   alt="Movie Poster"
-                  className="w-full h-full object-cover object-center" />
+                  className="w-full h-full object-cover object-center hover:scale-110 duration-300 cursor-pointer" />
               </div>
               <div className="p-2 mx-6">
                 <div className="text-white font-semibold">

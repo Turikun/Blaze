@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { top10 } from "../api/api";
+import { NavLink } from "react-router";
 
 function Top10() {
   const [movies, setMovies] = useState([]);
@@ -42,6 +43,7 @@ function Top10() {
 
     top10().then(data => {
       setMovies(data);
+      console.log(data);
 
     });
   }, []);
@@ -61,14 +63,14 @@ function Top10() {
 
         <div className="flex overflow-x-hidden" ref={slider}>
           {movies.slice(0, 10).map(movie => (
-            <div key={movie.id} className="shrink-0">
+            <NavLink to={`/carddetails/${movie.media_type}/${movie.id}`} key={movie.id} className="shrink-0 mx-8 ">
 
               <div className="w-[27vh] h-[40vh] rounded-lg overflow-hidden mx-7">
                 <img src={movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : "/path/to/default-poster.jpg"}
                   alt="Movie Poster"
-                  className="w-full h-full object-cover object-center" />
+                  className="w-full h-full object-cover object-center cursor-pointer hover:scale-110 duration-300 " />
               </div>
-              <div className="p-2 mx-6">
+              <div className="py-2 mx-6">
                 <div className="text-white font-semibold">
                   {movie.title || movie.name}
                 </div>
@@ -79,7 +81,7 @@ function Top10() {
                   {" | Movie"}
                 </div>
               </div>
-            </div>
+            </NavLink>
           ))}
         </div>
         {showright && (

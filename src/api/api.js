@@ -43,3 +43,30 @@ export async function comedy() {
 
   return data.results;
 }
+
+//This is for the hero banner, most popular movies
+
+export async function herobanner() {
+  const response = await fetch(`${Base_Url}/series/popular?language=en-US`, options);
+  const data = await response.json();
+
+  return data.results;
+}
+
+//This is for the movie details in cards
+
+export async function getmoviedetails(id) {
+  const response = await fetch(`${Base_Url}/movie/${id}`, options);
+  const data = await response.json();
+
+  return data;
+}
+
+//This is for the series details in cards
+
+export async function getseriesdetails(id) {
+  const response = await fetch(`${Base_Url}/tv/${id}`, options);
+  const data = await response.json();
+
+  return data;
+}
