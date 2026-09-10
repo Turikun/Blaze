@@ -1,6 +1,7 @@
 // import poster from "../assets/CPoster.png";
 import { useState, useEffect, useRef } from "react";
 import { comedy } from "../api/api";
+import { NavLink } from "react-router";
 
 function Comedy() {
 
@@ -57,14 +58,14 @@ function Comedy() {
         )}
         <div className="flex overflow-x-hidden" ref={slider}>
           {comedys.slice(0, 10).map(series => (
-            <div key={series.id} className="shrink-0">
+            <NavLink to={`/${series.media_type}/${series.id}`} key={series.id} className="shrink-0 group">
               <div className="w-[42vh] h-[26vh] rounded-lg overflow-hidden mx-7">
                 <img src={series.backdrop_path ? `https://image.tmdb.org/t/p/w500${series.backdrop_path}` : null}
                   alt="Movie Poster"
                   className="w-full h-full object-cover object-center hover:scale-110 duration-300 cursor-pointer" />
               </div>
-              <div className="p-2 mx-6">
-                <div className="text-white font-semibold">
+              <div className="p-2 mx-6 ">
+                <div className="text-white font-semibold group-hover:text-red-500 transition-colors duration-200">
                   {series.name || series.title}
                 </div>
                 <div className="text-gray-400">
@@ -74,7 +75,7 @@ function Comedy() {
                   {" | Series"}
                 </div>
               </div>
-            </div>
+            </NavLink>
           ))}
         </div>
         {showright && (

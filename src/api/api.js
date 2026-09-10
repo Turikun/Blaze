@@ -1,4 +1,5 @@
 const Base_Url = "https://api.themoviedb.org/3";
+const Video_Base_Url = "https://www.vidking.net/embed/";
 
 const options = {
   method: "GET",
@@ -70,3 +71,13 @@ export async function getseriesdetails(id) {
 
   return data;
 }
+
+//This is for the search results in the search bar
+
+export async function search(query){
+  const response = await fetch(`${Base_Url}/search/multi?query=${encodeURIComponent(query)}`,options);
+  const data = await response.json();
+  
+  return data.results;
+}
+

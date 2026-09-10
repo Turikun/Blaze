@@ -1,6 +1,7 @@
 // import poster from "../assets/LPoster.png";
 import { useState, useEffect, useRef } from "react";
 import { trending } from "../api/api";
+import { NavLink } from "react-router";
 
 function Trending() {
 
@@ -57,15 +58,15 @@ function Trending() {
 
         <div ref={slider} className="flex overflow-x-hidden">
           {trendingseries.slice(0, 10).map(series => (
-            <div key={series.id} className="shrink-0">
+            <NavLink to={`/${series.media_type}/${series.id}`} key={series.id} className="shrink-0 group">
 
               <div className="w-[42vh] h-[26vh] rounded-lg overflow-hidden mx-7">
                 <img src={series.backdrop_path ? `https://image.tmdb.org/t/p/w500${series.backdrop_path}` : "/default-backdrop.png"}
                   alt={series.name}
                   className="w-full h-full object-cover object-center hover:scale-110 duration-300 cursor-pointer" />
               </div>
-              <div className="p-2 mx-6">
-                <div className="text-white font-semibold">
+              <div className="p-2 mx-6 ">
+                <div className="text-white font-semibold group-hover:text-red-500 transition-colors duration-200">
                   {series.name || series.title}
                 </div>
                 <div className="text-gray-400">
@@ -75,7 +76,7 @@ function Trending() {
                   {" | Series"}
                 </div>
               </div>
-            </div>
+            </NavLink>
           ))}
           {showright && (
             <button className="absolute top-0 hover:bg-black/80 right-0 h-full text-white font-extralight text-6xl p-2 duration-200" onClick={scrollright}>{`>`}</button>

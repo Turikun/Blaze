@@ -63,7 +63,7 @@ function Top10() {
 
         <div className="flex overflow-x-hidden" ref={slider}>
           {movies.slice(0, 10).map(movie => (
-            <NavLink to={`/carddetails/${movie.media_type}/${movie.id}`} key={movie.id} className="shrink-0 mx-8 ">
+            <NavLink to={`/${movie.media_type}/${movie.id}`} key={movie.id} className="shrink-0 mx-8 group">
 
               <div className="w-[27vh] h-[40vh] rounded-lg overflow-hidden mx-7">
                 <img src={movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : "/path/to/default-poster.jpg"}
@@ -71,7 +71,7 @@ function Top10() {
                   className="w-full h-full object-cover object-center cursor-pointer hover:scale-110 duration-300 " />
               </div>
               <div className="py-2 mx-6">
-                <div className="text-white font-semibold">
+                <div className="text-white font-semibold group-hover:text-red-500 transition-colors duration-200">
                   {movie.title || movie.name}
                 </div>
                 <div className="text-gray-400">
