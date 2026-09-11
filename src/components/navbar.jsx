@@ -27,7 +27,7 @@ function Navbar() {
   };
 
   return (
-    <nav className="flex h-16 justify-between items-center bg-black px-8 md:px-16 border-b border-neutral-900 text-white">
+    <nav className="absolute top-0 left-0 z-50 w-full flex h-16 justify-between items-center px-8 md:px-16 text-white">
       <NavLink to="/" className="text-3xl font-extrabold tracking-tight ml-10 hover:text-red-500 transition-colors duration-200">
         Blaze
       </NavLink>
