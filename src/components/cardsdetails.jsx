@@ -29,7 +29,7 @@ function CardsDetails() {
       : null;
 
   return (
-    <div className="bg-black min-h-screen text-white">
+    <div className="bg-black min-h-screen text-white pt-10">
       <div className="max-w-5xl mx-auto px-4 py-6">
         {/* Title */}
         <h1 className="text-2xl md:text-3xl font-bold mb-3">

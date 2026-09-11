@@ -19,7 +19,7 @@ function Herobanner() {
         alt="Hero Banner"
         className="w-full h-full object-cover object-center"
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black"></div>
+      <div className="absolute inset-0 bg-gradient-to-b from-black/90 via-transparent to-black"></div>
       <div className="absolute left-16 bottom-20 text-white max-w-2xl ml-10">
         <h1 className="text-5xl font-bold">Breaking Bad</h1>
         <div className="flex items-center gap-3 mt-4 text-gray-300">
