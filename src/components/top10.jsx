@@ -49,7 +49,7 @@ function Top10() {
   }, []);
 
   return (
-    <div className="p-5 mx-18">
+    <div className="p-5 mx-14">
       <div className="text-2xl font-bold p-7 flex items-center gap-2 text-white">
         <div className="w-1 h-6 bg-red-600 space-x-1"></div>
         TOP 10 Today

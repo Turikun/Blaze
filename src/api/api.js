@@ -1,5 +1,5 @@
 const Base_Url = "https://api.themoviedb.org/3";
-const Video_Base_Url = "https://www.vidking.net/embed/";
+// const Video_Base_Url = "https://www.vidking.net/embed/";
 
 const options = {
   method: "GET",
@@ -48,7 +48,7 @@ export async function comedy() {
 //This is for the hero banner, most popular movies
 
 export async function herobanner() {
-  const response = await fetch(`${Base_Url}/series/popular?language=en-US`, options);
+  const response = await fetch(`${Base_Url}/trending/all/week?language=en-US`, options);
   const data = await response.json();
 
   return data.results;
@@ -77,7 +77,7 @@ export async function getseriesdetails(id) {
 export async function search(query){
   const response = await fetch(`${Base_Url}/search/multi?query=${encodeURIComponent(query)}`,options);
   const data = await response.json();
-  
+
   return data.results;
 }
 

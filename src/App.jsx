@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Navbar from './components/navbar.jsx'
 import Homepage from './components/homepage.jsx'
 import Card from './components/cardsdetails.jsx'
+import About from './components/about.jsx'
+import Contact from './components/contact.jsx'
 
 function App() {
   return (
@@ -25,6 +27,18 @@ function App() {
         <Route
           path="/:type/:id"
           element={<Card />}
+          />
+
+        {/* About */}
+        <Route
+          path="/about"
+          element={<About />}
+          />
+
+        {/* Contact */}
+        <Route
+          path="/contact"
+          element={<Contact />}
           />
 
       </Routes>
