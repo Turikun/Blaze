@@ -46,7 +46,7 @@ function Herobanner() {
       <div className="absolute left-14 bottom-10 text-white max-w-2xl ml-10 animate-[fadeIn_0.8s_ease-in-out]">
         <h1 className="text-6xl font-bold uppercase">{movie.title || movie.name}</h1>
         <div className="flex items-center gap-3 mt-3 text-gray-300">
-          <span className="text-red-500">★{movie.vote_average?.toFixed(1)}</span>
+          <span className="text-red-500">★ {movie.vote_average?.toFixed(1)}</span>
           <span>•</span>
           <span>{(movie.release_date || movie.first_air_date)?.split('-')[0]}</span>
           <span>•</span>

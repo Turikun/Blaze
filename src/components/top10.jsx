@@ -74,8 +74,9 @@ function Top10() {
                 <div className="text-white font-semibold group-hover:text-red-500 transition-colors duration-200">
                   {movie.title || movie.name}
                 </div>
-                <div className="text-gray-400">
-                  ⭐ {movie.vote_average?.toFixed(1)}
+                <div className="text-gray-400 flex gap-1">
+                  <div className="text-red-500">★</div>
+                  {movie.vote_average?.toFixed(1)}
                   {" | "}
                   {movie.release_date?.substring(0, 4)}
                   {" | Movie"}

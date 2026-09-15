@@ -69,8 +69,9 @@ function Trending() {
                 <div className="text-white font-semibold group-hover:text-red-500 transition-colors duration-200">
                   {series.name || series.title}
                 </div>
-                <div className="text-gray-400">
-                  ⭐ {series.vote_average?.toFixed(1)}
+                <div className="text-gray-400 flex gap-1">
+                  <div className="text-red-500">★</div>
+                  {series.vote_average?.toFixed(1)}
                   {" | "}
                   {series.first_air_date?.substring(0, 4)}
                   {" | Series"}
