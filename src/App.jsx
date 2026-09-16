@@ -5,6 +5,7 @@ import Homepage from './components/homepage.jsx'
 import Card from './components/cardsdetails.jsx'
 import About from './components/about.jsx'
 import Contact from './components/contact.jsx'
+import Info from './components/infopage.jsx'
 
 function App() {
   return (
@@ -40,6 +41,11 @@ function App() {
           path="/contact"
           element={<Contact />}
           />
+        {/* Info Page */}
+        <Route
+          path='/info/:type/:id'
+          element={<Info />}
+        />
 
       </Routes>
 

@@ -58,7 +58,7 @@ function Comedy() {
         )}
         <div className="flex overflow-x-hidden" ref={slider}>
           {comedys.slice(0, 10).map(series => (
-            <NavLink to={`/${series.media_type}/${series.id}`} key={series.id} className="shrink-0 group">
+            <NavLink to={`info/${series.media_type}/${series.id}`} key={series.id} className="shrink-0 group">
               <div className="w-[42vh] h-[26vh] rounded-lg overflow-hidden mx-7">
                 <img src={series.backdrop_path ? `https://image.tmdb.org/t/p/w500${series.backdrop_path}` : null}
                   alt="Movie Poster"
