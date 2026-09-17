@@ -71,8 +71,8 @@ function CardsDetails() {
         <div className="w-full aspect-video rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800">
           <iframe
             src={
-              type === "movie" ? `https://www.vidking.net/embed/movie/${id}?color=e50914&autoplay=true&nextEpisode=true&episodeSelector=true`
-              : `https://www.vidking.net/embed/tv/${id}/1/1?color=e50914&autoplay=true&nextEpisode=true&episodeSelector=true`}
+              type === "movie" ? `https://watch.embed-api.stream/embed/movie/${id}?color=e50914&autoplay=true&nextEpisode=true&episodeSelector=true`
+              : `https://watch.embed-api.stream/embed/tv/${id}/1/1?color=e50914&autoplay=true&nextEpisode=true&episodeSelector=true`}
             className="w-full h-full"
             frameBorder="0"
             allowFullScreen
