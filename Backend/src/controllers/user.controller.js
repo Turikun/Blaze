@@ -108,7 +108,7 @@ const loginUser = asyncHandler(async (req, res) => {
   // send response with access token and refresh token
   const { email, username, password } = req.body;
 
-  if (!email &&!username) {
+  if (!email && !username) {
     throw new ApiError(400, "Email or Username is required")
   }
 
@@ -141,8 +141,8 @@ const loginUser = asyncHandler(async (req, res) => {
     .status(200)
     .cookie("refreshToken", refreshToken, options)
     .cookie("accessToken", accessToken, options)
-      .json(
-        new ApiResponse(
+    .json(
+      new ApiResponse(
         200,
         {
           user: loggedInUser,
@@ -151,7 +151,7 @@ const loginUser = asyncHandler(async (req, res) => {
         },
         "User logged in Successfully"
       )
-      )
+    )
 
 
 })
@@ -168,80 +168,182 @@ const logoutUser = asyncHandler(async (req, res) => {
     {
       new: true
     }
-   )
-
-   const  options = {
-    httpOnly: true,
-    secure: true
-   }
-
-   return res
-   .status(200)
-   .cookie("refreshToken", "", options)
-   .cookie("accessToken", "", options)
-   .json(new ApiResponse(200, null, "User logged out Successfully"))
-
-})
-
-const refreshAccessToken = asyncHandler(async (req, res) =>{
-
-  const incomingRefreshToken = req.cookies.refreshToken || req.body.refreshToken
-
-  if(!incomingRefreshToken){
-    throw new ApiError(401, "unauthorized request")
-  }
-
-
-  try {
-  const decodedToken = jwt.verify(
-    incomingRefreshToken,
-    process.env.REFRESH_TOKEN_SECRET
   )
-
-  const user = await User.findById(decodedToken?._id)
-
-  if(!user) {
-    throw new ApiError(401, "Invalid Refresh Token")
-  }
-
-  if(incomingRefreshToken !== user.refreshToken){
-    throw new ApiError(401, "Refresh Token is expired or used" )
-  }
 
   const options = {
     httpOnly: true,
     secure: true
   }
 
-  const { accessToken, newrefreshToken } = await generateAccessAndRefreshTokens(user._id)
+  return res
+    .status(200)
+    .cookie("refreshToken", "", options)
+    .cookie("accessToken", "", options)
+    .json(new ApiResponse(200, null, "User logged out Successfully"))
+
+})
+
+const refreshAccessToken = asyncHandler(async (req, res) => {
+
+  const incomingRefreshToken = req.cookies.refreshToken || req.body.refreshToken
+
+  if (!incomingRefreshToken) {
+    throw new ApiError(401, "unauthorized request")
+  }
+
+
+  try {
+    const decodedToken = jwt.verify(
+      incomingRefreshToken,
+      process.env.REFRESH_TOKEN_SECRET
+    )
+
+    const user = await User.findById(decodedToken?._id)
+
+    if (!user) {
+      throw new ApiError(401, "Invalid Refresh Token")
+    }
+
+    if (incomingRefreshToken !== user.refreshToken) {
+      throw new ApiError(401, "Refresh Token is expired or used")
+    }
+
+    const options = {
+      httpOnly: true,
+      secure: true
+    }
+
+    const { accessToken, newrefreshToken } = await generateAccessAndRefreshTokens(user._id)
+
+    return res
+      .status(200)
+      .cookie("refreshToken", newrefreshToken, options)
+      .cookie("accessToken", accessToken, options)
+      .json(
+        new ApiResponse(
+          200,
+          {
+            accessToken,
+            refreshToken: newrefreshToken
+          },
+          "Access Token refreshed Successfully"
+        )
+      )
+  }
+  catch (error) {
+    throw new ApiError(401, error.message || "Invalid Refresh Token")
+  }
+})
+
+const changeCurrentPassword = asyncHandler(async (req, res) => {
+
+  const { oldPassword, newPassword } = req.body
+
+  const user = await User.findById(req.user._id)
+  const isPasswordCorrect = await user.isPasswordCorrect(oldPassword)
+
+  if (!isPasswordCorrect) {
+    throw new ApiError(400, "Invalid Old Password")
+  }
+
+  user.password = newPassword
+  await user.save({ validateBeforeSave: false })
 
   return res
-  .status(200)
-  .cookie("refreshToken", newrefreshToken, options)
-  .cookie("accessToken", accessToken, options)
-  .json(
-    new ApiResponse(
-      200,
-      {
-        accessToken,
-        refreshToken: newrefreshToken
-      },
-      "Access Token refreshed Successfully"
-    )
-  )
-}
-catch (error) {
-  throw new ApiError(401, error.message || "Invalid Refresh Token")
-}
+    .status(200)
+    .json(new ApiResponse(200, {}, "Password Changed Successfully"))
+})
 
+const getCurrentUser = asyncHandler(async (req, res) => {
+  return res
+    .status(200)
+    .json(new ApiResponse(200, req.user, "Current User Fetched Successfully"))
+})
 
+const updateAccountDetails = asyncHandler(async (req, res) => {
+  const { fullName, email, username } = req.body
+
+  if (!fullName || !email) {
+    throw new ApiError(400, "Full Name and Email are required")
+  }
+
+  const user = await User.findByIdAndUpdate(req.user?._id, {
+    $set: {
+      fullName: fullName,
+      email: email.toLowerCase(),
+    }
+  },
+    { new: true }).select("-password")
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Account Details Updated Successfully"))
 
 
 })
+
+const updateUserAvatar = asyncHandler(async (req, res) => {
+  const avatarLocalPath = req.file?.path
+
+  if (!avatarLocalPath) {
+    throw new ApiError(400, "Avatar file is required")
+  }
+
+  const avatar = await uploadOnCloudinary(avatarLocalPath)
+
+  if (!avatar.url) {
+    throw new ApiError(400, "Error while uploading avatar")
+  }
+
+  const user = await User.findByIdAndUpdate(req.user._id, {
+    $set: {
+      avatar: avatar.url
+    }
+  }, { new: true }).select("-password")
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, user, "Avatar Updated Successfully"))
+
+})
+
+
+const updateUserCoverImage = asyncHandler(async (req, res) => {
+  const coverImageLocalPath = req.file?.path
+
+  if (!coverImageLocalPath) {
+    throw new ApiError(400, "Cover image file is required")
+  }
+
+  const coverImage = await uploadOnCloudinary(coverImageLocalPath)
+
+  if (!coverImage.url) {
+    throw new ApiError(400, "Error while uploading cover image")
+  }
+
+  const user = await User.findByIdAndUpdate(req.user._id, {
+    $set: {
+      coverImage: coverImage.url
+    }
+  }, { new: true }).select("-password")
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, user, "Cover Image Updated Successfully"))
+
+})
+
+
+
 
 export {
   registerUser,
   loginUser,
   logoutUser,
-  refreshAccessToken
+  refreshAccessToken,
+  changeCurrentPassword,
+  getCurrentUser,
+  updateAccountDetails,
+  updateUserAvatar,
+  updateUserCoverImage
 }
