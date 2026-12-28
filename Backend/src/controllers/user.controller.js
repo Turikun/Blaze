@@ -4,6 +4,7 @@ import { User } from "../models/user.model.js"
 import { uploadOnCloudinary } from "../utils/cloudinary.js"
 import { ApiResponse } from "../utils/ApiResponse.js";
 import jwt from "jsonwebtoken";
+import { localfiledeletion } from "../utils/LocalFileDeletion.js";
 
 const generateAccessAndRefreshTokens = async (userId) => {
   try {
@@ -267,12 +268,14 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Full Name and Email are required")
   }
 
-  const user = await User.findByIdAndUpdate(req.user?._id, {
-    $set: {
-      fullName: fullName,
-      email: email.toLowerCase(),
-    }
-  },
+  const user = await User.findByIdAndUpdate(req.user?._id,
+    {
+      $set:
+      {
+        fullName: fullName,
+        email: email.toLowerCase(),
+      }
+    },
     { new: true }).select("-password")
 
   return res
@@ -288,9 +291,11 @@ const updateUserAvatar = asyncHandler(async (req, res) => {
   if (!avatarLocalPath) {
     throw new ApiError(400, "Avatar file is required")
   }
-
-  const avatar = await uploadOnCloudinary(avatarLocalPath)
-
+  try {
+    const avatar = await uploadOnCloudinary(avatarLocalPath)
+  } finally {
+    await localfiledeletion(avatarLocalPath)
+  }
   if (!avatar.url) {
     throw new ApiError(400, "Error while uploading avatar")
   }
@@ -315,7 +320,11 @@ const updateUserCoverImage = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Cover image file is required")
   }
 
-  const coverImage = await uploadOnCloudinary(coverImageLocalPath)
+  try {
+    const coverImage = await uploadOnCloudinary(coverImageLocalPath)
+  } finally {
+    await localfiledeletion(coverImageLocalPath)
+  }
 
   if (!coverImage.url) {
     throw new ApiError(400, "Error while uploading cover image")
@@ -333,6 +342,74 @@ const updateUserCoverImage = asyncHandler(async (req, res) => {
 
 })
 
+const getUserChannelProfile = asyncHandler(async (req, res) => {
+
+  const { username } = req.params
+
+  if (!username) {
+    throw new ApiError(400, "Username is required")
+  }
+
+  const channel = await User.aggregate([
+    {
+      $match:
+      {
+        username: username?.toLowerCase()
+      },
+
+      $lookup:
+      {
+        from: "members",
+        localField: "_id",
+        foreignField: "channel",
+        as: "followers"
+      },
+
+      $lookup:
+      {
+        from: "members",
+        localField: "_id",
+        foreignField: "follower",
+        as: "following"
+      },
+
+      $addFields:
+      {
+        subscribersCount: { $size: "$followers" },
+        followingCount: { $size: "$following" },
+        isfollowing: {
+          $cond: {
+            if: {
+              $in: [req.user?._id, "$followers.follower"]
+            },
+            then: true,
+            else: false
+          }
+        }
+      },
+    },
+    {
+      $project: {
+        subscribersCount: 1,
+        followingCount: 1,
+        isfollowing: 1,
+        fullName: 1,
+        username: 1,
+        avatar: 1,
+        coverImage: 1
+      }
+    }
+  ])
+
+  if (!channel?.length) {
+    throw new ApiError(404, "Channel not found")
+  }
+
+  return res
+  .status(200)
+  .json(new ApiResponse(200, channel[0], "Channel fetched successfully"))
+})
+
 
 
 
@@ -345,5 +422,6 @@ export {
   getCurrentUser,
   updateAccountDetails,
   updateUserAvatar,
-  updateUserCoverImage
+  updateUserCoverImage,
+  getUserChannelProfile
 }
