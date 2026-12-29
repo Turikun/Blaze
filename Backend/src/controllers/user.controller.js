@@ -5,6 +5,7 @@ import { uploadOnCloudinary } from "../utils/cloudinary.js"
 import { ApiResponse } from "../utils/ApiResponse.js";
 import jwt from "jsonwebtoken";
 import { localfiledeletion } from "../utils/LocalFileDeletion.js";
+import mongoose from "mongoose";
 
 const generateAccessAndRefreshTokens = async (userId) => {
   try {
@@ -161,8 +162,8 @@ const logoutUser = asyncHandler(async (req, res) => {
 
   await User.findByIdAndUpdate(req.user._id,
     {
-      $set: {
-        refreshToken: ""
+      $unset: {
+        refreshToken: "1"
       }
     },
 
@@ -274,13 +275,14 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
       {
         fullName: fullName,
         email: email.toLowerCase(),
+        username: username
       }
     },
-    { new: true }).select("-password")
+    { new: true }).select("-password -refreshToken -watchHistory ")
 
   return res
     .status(200)
-    .json(new ApiResponse(200, {}, "Account Details Updated Successfully"))
+    .json(new ApiResponse(200, { user }, "Account Details Updated Successfully"))
 
 
 })
@@ -291,8 +293,9 @@ const updateUserAvatar = asyncHandler(async (req, res) => {
   if (!avatarLocalPath) {
     throw new ApiError(400, "Avatar file is required")
   }
+  let avatar;
   try {
-    const avatar = await uploadOnCloudinary(avatarLocalPath)
+    avatar = await uploadOnCloudinary(avatarLocalPath)
   } finally {
     await localfiledeletion(avatarLocalPath)
   }
@@ -320,8 +323,9 @@ const updateUserCoverImage = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Cover image file is required")
   }
 
+  let coverImage;
   try {
-    const coverImage = await uploadOnCloudinary(coverImageLocalPath)
+    coverImage = await uploadOnCloudinary(coverImageLocalPath)
   } finally {
     await localfiledeletion(coverImageLocalPath)
   }
@@ -357,22 +361,29 @@ const getUserChannelProfile = asyncHandler(async (req, res) => {
         username: username?.toLowerCase()
       },
 
+    },
+
+    {
       $lookup:
       {
         from: "members",
         localField: "_id",
         foreignField: "channel",
         as: "followers"
-      },
+      }
+    },
 
+    {
       $lookup:
       {
         from: "members",
         localField: "_id",
         foreignField: "follower",
         as: "following"
-      },
+      }
+    },
 
+    {
       $addFields:
       {
         subscribersCount: { $size: "$followers" },
@@ -386,8 +397,9 @@ const getUserChannelProfile = asyncHandler(async (req, res) => {
             else: false
           }
         }
-      },
+      }
     },
+
     {
       $project: {
         subscribersCount: 1,
