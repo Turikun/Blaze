@@ -29,6 +29,11 @@ const userSchema = new Schema({
           trim: true,
           index: true
         },
+    owner:
+        {
+          type: Schema.Types.ObjectId,
+          ref: "User"
+        },
 
     avatar:
         {
